@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SCRUB NURSE STAT!</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06232b;--panel:#0d3b47;--teal:#26a69a;--drape:#1d5ea8;--drape2:#164a8a;--ink:#e8f7f6;--gold:#ffca28;--red:#e53935;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Press Start 2P',ui-monospace,Menlo,Consolas,monospace;font-size:10px;line-height:1.6}
+canvas,img{image-rendering:pixelated;image-rendering:crisp-edges}
+#app{max-width:920px;margin:0 auto;padding:10px}
+.px{border:4px solid #000;box-shadow:inset -4px -4px 0 rgba(0,0,0,.35),inset 4px 4px 0 rgba(255,255,255,.18)}
+button{font:inherit;color:#102027;background:var(--gold);border:4px solid #000;padding:10px 12px;cursor:pointer;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.4)}
+button:hover{background:#ffe082}button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--panel);padding:10px;margin-bottom:10px}
+#hud button{padding:6px 8px;font-size:9px}
+#top{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:stretch;margin-bottom:10px}
+#surg{background:#0a4a58;padding:6px;display:flex;align-items:center}
+#face{width:150px;height:159px}
+#mid{background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+#bubble{background:#fff;color:#102027;padding:10px;min-height:80px;position:relative;border:4px solid #000}
+#bubble:before{content:"";position:absolute;left:-16px;top:24px;border:8px solid transparent;border-right:12px solid #000}
+#bubble .rq{display:flex;align-items:center;gap:8px;margin:2px 0;opacity:.55}#bubble .rq:first-child{opacity:1;color:#b71c1c}
+#bubble img{width:60px;height:30px}
+#say{min-height:24px;color:#ff8a80}
+.bar{height:22px;background:#000;border:4px solid #000;outline:2px solid #4db6ac}
+#pb{display:block;height:100%;width:100%;background:#43a047;transition:width .15s linear,background .3s}
+#zone{width:150px;border:4px dashed #b2ebf2;background:#0a4a58;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center}
+#zone.hot{background:#12707f;border-color:var(--gold)}#zone canvas{width:100px;height:100px}
+#tray{background:var(--drape);background-image:linear-gradient(45deg,var(--drape2) 25%,transparent 25%,transparent 75%,var(--drape2) 75%),linear-gradient(45deg,var(--drape2) 25%,transparent 25%,transparent 75%,var(--drape2) 75%);background-size:16px 16px;background-position:0 0,8px 8px;padding:14px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:300px;align-content:center;touch-action:none}
+.item{width:clamp(66px,17vw,116px);padding:2px;cursor:grab;touch-action:none;position:relative;text-align:center;font-size:7px;color:#fff}
+.item img{width:100%;display:block;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
+.item:hover,.item.hint{outline:3px solid #ffe082;outline-offset:1px}.item.hint{animation:bl .6s steps(2) infinite}.item.lift{opacity:.3}
+@keyframes bl{50%{outline-color:#fff}}
+#ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(4px 4px 0 rgba(0,0,0,.4))}
+@keyframes sh{0%,100%{transform:none}20%{transform:translate(-8px,3px)}40%{transform:translate(8px,-3px)}60%{transform:translate(-6px,-2px)}80%{transform:translate(6px,2px)}}
+.shake{animation:sh .35s}
+.ov{position:fixed;inset:0;background:rgba(2,16,20,.94);display:none;align-items:center;justify-content:center;z-index:20;padding:16px;overflow:auto}
+.ov.on{display:flex}.box{background:var(--panel);padding:20px;max-width:760px;width:100%;text-align:center;margin:auto}
+h1{font-size:clamp(18px,5vw,34px);color:var(--gold);text-shadow:4px 4px 0 #000;margin:6px 0 4px;line-height:1.3}h2{color:var(--gold);font-size:16px;line-height:1.4}
+.sub{color:#80cbc4;margin-bottom:16px}.modes{display:grid;gap:10px;margin:16px 0}
+.modes button{text-align:left;line-height:1.7;padding:12px 14px}.modes small{display:block;font-size:8px;opacity:.8}
+.m-easy{background:#66bb6a}.m-med{background:#ffb300}.m-hell{background:#ef5350}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}.gg div{background:#0a4a58;padding:6px;font-size:8px;border:3px solid #000}.gg img{width:100%}.gg small{display:block;color:#80cbc4;font-size:7px}
+.st{display:grid;gap:6px;margin:14px 0;text-align:left;font-size:11px}
+@media(max-width:640px){#top{grid-template-columns:auto 1fr}#zone{grid-column:1/3;flex-direction:row;width:auto}#zone canvas{width:70px;height:70px}#face{width:100px;height:106px}body{font-size:9px}}
+.blink{animation:bl2 1s steps(2) infinite}@keyframes bl2{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.shake,.item.hint,.blink{animation:none}}
+</style></head><body>
+<div id="app">
+ <header id="hud" class="px"><span id="sc">SCORE 0</span><span id="md"></span><span><button id="pz">PAUSE</button> <button id="mt">SND ON</button></span></header>
+ <section id="top">
+  <div id="surg" class="px"><canvas id="face" width="32" height="34"></canvas></div>
+  <div id="mid" class="px"><div id="bubble"></div><div id="say"></div><div>PATIENCE</div><div class="bar"><i id="pb"></i></div></div>
+  <div id="zone" class="px"><canvas id="hand" width="20" height="20"></canvas><b>PASS HERE</b></div>
+ </section>
+ <section id="tray" class="px"></section>
+</div>
+
+<div id="intro" class="ov on" style="cursor:pointer"><div class="box px">
+ <h1>SCRUB NURSE<br>STAT!</h1><div class="sub">An Operating Room instrument-passing game</div>
+ <p style="color:var(--gold);font-size:12px">Made by Elric Gerald G. Vecino, RN</p>
+ <p class="sub">For Educational Purposes</p>
+ <button id="ib" class="blink">PRESS START</button>
+</div></div>
+<div id="title" class="ov"><div class="box px">
+ <h1>SCRUB NURSE<br>STAT!</h1><div class="sub">Slap the right tool into the surgeon's hand.</div>
+ <div class="modes">
+  <button class="m-easy" data-m="easy">EASY: ROUTINE CHECKUP<small>Slow pace, hints, reach 20 points.</small></button>
+  <button class="m-med" data-m="medium">MEDIUM: TRAUMA CALL<small>Faster, grumpy surgeon, duplicate tools. Reach 40.</small></button>
+  <button class="m-hell" data-m="hell">HELL: CODE BLUE CHAOS<small>Stacked requests, furious surgeon. Endless.</small></button>
+ </div>
+ <button id="gbtn">INSTRUMENT GUIDE</button> <button id="mt2">SND ON</button>
+ <p class="sub" style="margin:16px 0 0;font-size:8px">Made by Elric Gerald G. Vecino, RN<br>For Educational Purposes</p>
+</div></div>
+<div id="guide" class="ov"><div class="box px"><h2>INSTRUMENT GUIDE</h2><div class="gg" id="gg"></div><button id="gx">CLOSE</button></div></div>
+<div id="pause" class="ov"><div class="box px"><h2>PAUSED</h2><p><button id="rs">RESUME</button> <button id="qt">QUIT TO TITLE</button></p></div></div>
+<div id="end" class="ov"><div class="box px"><h2 id="et"></h2><div class="st" id="es"></div><button id="pa">PLAY AGAIN</button> <button id="cm">CHANGE MODE</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+/* ---------- sprites ---------- */
+let X;const S='#b0bec5',D='#607d8b',H='#eceff1',G='#ffb300',K='#102027';
+const R=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
+const L=(a,b,c,d,col,t=1)=>{const n=Math.max(Math.abs(c-a),Math.abs(d-b))||1;for(let i=0;i<=n;i++)R(Math.round(a+(c-a)*i/n),Math.round(b+(d-b)*i/n),t,t,col)};
+const O=(cx,cy,rx,ry,c)=>{for(let a=0;a<6.3;a+=.1)R(Math.round(cx+rx*Math.cos(a)),Math.round(cy+ry*Math.sin(a)),1,1,c)};
+const rings=(c=S,r=3)=>{O(5,5,r,r,c);O(5,15,r,r,c)};
+const arms=(t=2,e=18)=>{L(8,6,e,10,S,t);L(8,14,e,10,D,t);R(e+1,9,2,3,H)};
+const INS=[
+['kc','Kelly Curve','Hemostat, curved jaws',()=>{rings();arms(2,21);R(22,9,9,3,S);L(31,9,36,5,S,2);R(22,11,9,1,D);L(31,11,36,7,D);R(12,9,1,1,K);R(14,9,1,1,K)}],
+['ks','Kelly Straight','Hemostat, straight jaws',()=>{rings();arms(2,21);R(22,9,15,3,S);R(22,11,15,1,D);R(37,9,1,3,D);R(12,9,1,1,K);R(14,9,1,1,K)}],
+['sa','Straight Allison','Toothed tips curve inward',()=>{rings();arms(2,19);R(21,7,14,2,S);R(21,12,14,2,D);R(34,9,3,1,S);R(34,11,3,1,D);R(36,9,1,1,H);R(36,11,1,1,H);R(26,10,6,1,K)}],
+['ms','Mayo Scissors','Heavy, short, sturdy blades',()=>{rings(S,4);arms(2,20);R(21,7,13,3,S);R(21,10,13,3,D);R(34,8,1,1,S);R(34,11,1,1,D);R(21,9,13,1,H)}],
+['bs','Bandage Scissors','Angled, blunt knob on bottom',()=>{rings();arms(2,18);L(19,9,35,12,S,2);L(19,11,35,16,D,2);R(34,15,4,3,H);R(34,15,4,1,S)}],
+['mz','Metzenbaum Scissors','Long, slender, delicate',()=>{rings(S,2);L(7,6,18,9,S);L(7,14,18,10,D);R(18,8,2,3,H);R(20,9,19,1,S);R(20,10,19,1,D);R(38,9,1,1,H)}],
+['an','Army Navy Retractor','Two bent ends, center hole',()=>{R(4,10,32,2,S);R(2,5,3,7,S);R(2,5,5,1,H);R(35,1,3,11,S);R(35,1,5,2,S);R(16,9,8,4,S);R(18,10,4,2,K);R(4,11,32,1,D)}],
+['rr','Richardson Retractor','Loop handle, right-angle blade',()=>{O(6,10,4,4,S);O(6,10,3,3,S);R(11,9,15,2,S);R(11,10,15,1,D);R(26,2,4,16,S);R(29,15,8,3,S);R(26,2,1,16,H)}],
+['bh','Blade Holder + Blade','Scalpel handle, shiny blade',()=>{R(3,8,22,4,S);for(let i=5;i<24;i+=3)R(i,8,1,4,D);R(3,11,22,1,D);R(25,9,4,2,S);R(29,7,8,4,'#e3f2fd');R(37,8,2,2,'#e3f2fd');R(29,10,9,1,H);R(31,8,1,1,'#fff');R(33,7,1,1,D)}],
+['nh','Needle Holder','Short jaws, cross-hatch, gold rings',()=>{rings(G);arms(2,18);R(19,8,13,5,S);for(let x=19;x<32;x++)for(let y=8;y<13;y++)if((x+y)%2)R(x,y,1,1,D);R(32,9,3,3,S);R(19,10,2,1,G)}],
+['pt','Pickups with Teeth','Thumb forceps, tiny teeth',()=>{R(2,8,3,5,S);L(4,8,36,9,S,2);L(4,12,36,11,D,2);R(36,7,1,2,H);R(38,7,1,2,H);R(36,12,1,2,H);R(38,12,1,2,H);R(36,9,3,2,K)}],
+['pn','Pickups no Teeth','Thumb forceps, smooth tips',()=>{R(2,8,3,5,S);L(4,8,34,9,S,2);L(4,12,34,11,D,2);R(34,8,4,4,S);R(37,9,1,2,H);for(let i=8;i<20;i+=3){R(i,7,1,1,K);R(i,13,1,1,K)}}],
+['cp','Cautery Pen','Blue/yellow pen, cord, metal tip',()=>{for(let x=0;x<11;x++)R(x,10+Math.round(2*Math.sin(x/1.5)),1,1,'#78909c');R(10,7,20,6,'#1976d2');R(14,7,6,6,'#fdd835');R(22,5,3,2,'#e53935');R(30,9,4,2,D);R(34,10,5,1,H);R(10,7,20,1,'#64b5f6')}],
+['ov','Ovum Forceps','Long arms, oval ring tips',()=>{rings();arms(1,17);L(19,9,29,7,S);L(19,11,29,13,D);O(34,7,4,3,S);O(34,14,4,3,D);O(34,7,3,2,H);O(34,14,3,2,H)}],
+['kb','Kidney Basin','Kidney-shaped steel basin',()=>{for(let x=0;x<40;x++)for(let y=0;y<20;y++){const o=((x-20)/18)**2+((y-11)/8)**2<=1&&((x-20)**2+(y+1)**2>49);if(!o)continue;const i=((x-20)/15)**2+((y-9)/5)**2<=1&&((x-20)**2+(y)**2>40);R(x,y,1,1,i?D:y<10?H:S)}}],
+['bk','Babcock Forceps','Open triangular loop tips',()=>{rings();arms(2,21);R(22,9,8,3,S);L(30,9,38,4,S);L(38,4,38,16,S);L(38,16,30,12,S);R(32,10,4,2,K);R(22,11,8,1,D)}]
+];
+const SPR={};
+INS.forEach(([id,,,fn])=>{const c=document.createElement('canvas');c.width=40;c.height=20;X=c.getContext('2d');fn();SPR[id]=c.toDataURL()});
+const NAME=Object.fromEntries(INS.map(i=>[i[0],i[1]]));
+$('#gg').innerHTML=INS.map(i=>`<div><img src="${SPR[i[0]]}" alt=""><b>${i[1]}</b><small>${i[2]}</small></div>`).join('');
+/* hand */
+X=$('#hand').getContext('2d');R(5,8,10,9,'#fff');[5,8,11,14].forEach((x,i)=>R(x,3+(i%3==1?-1:0),2,6,'#fff'));R(2,10,3,4,'#fff');R(4,17,12,3,'#26a69a');R(5,16,10,1,'#b0bec5');
+/* face */
+const fx=$('#face').getContext('2d');
+function face(m){X=fx;X.clearRect(0,0,32,34);const sk=['#f2c9a0','#f0a58a','#e04a3a'][m];
+ R(3,28,26,6,'#00897b');R(12,27,8,3,sk);R(14,28,4,2,'#00695c');
+ R(7,10,18,17,sk);R(4,3,24,6,'#26a69a');R(5,2,22,2,'#4db6ac');R(4,8,24,3,'#00897b');
+ R(7,17,18,10,'#b3e5fc');R(7,21,18,1,'#81d4fa');R(5,18,2,5,'#b3e5fc');R(25,18,2,5,'#b3e5fc');
+ R(10,13,4,3,'#fff');R(18,13,4,3,'#fff');
+ if(m==0){R(12,14,2,2,K);R(20,14,2,2,K);R(10,11,4,1,'#5d4037');R(18,11,4,1,'#5d4037')}
+ else if(m==1){R(11,14,2,2,K);R(19,14,2,2,K);R(10,13,4,1,sk);R(18,13,4,1,sk);R(10,10,4,1,'#5d4037');L(18,11,22,10,'#5d4037')}
+ else{R(12,15,2,1,'#b71c1c');R(20,15,2,1,'#b71c1c');L(9,11,14,14,K,2);L(23,11,18,14,K,2);R(24,10,2,1,'#b71c1c');R(26,12,2,3,'#81d4fa');R(5,13,2,2,'#81d4fa')}
+}
+/* ---------- audio ---------- */
+let AC=null,mute=false;function initAudio(){if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended')AC.resume()}
+function tone(f,d,ty='square',v=.07,t0=0,to){if(mute||!AC)return;const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={clink:()=>{tone(1800,.05,'square',.05);tone(2700,.08,'triangle',.05,.04)},
+ok:()=>{tone(660,.08);tone(880,.08,'square',.07,.08);tone(1320,.18,'square',.07,.16)},
+bad:()=>{tone(120,.4,'sawtooth',.12,0,60);tone(90,.3,'square',.08,.05,50)},
+beep:(f)=>tone(f,.06,'sine',.06),lose:()=>{[440,330,247,165].forEach((f,i)=>tone(f,.25,'square',.08,i*.25))},win:()=>{[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.15,'square',.07,i*.14))}};
+/* ---------- music ---------- */
+const _=null;
+function note(f,d,ty,v,at){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+d+.02)}
+const TR={
+intro:{bpm:132,w:'square',bw:'triangle',mel:[0,4,7,12,7,4,7,12,5,9,12,17,12,9,12,17,7,11,14,19,14,11,14,19,12,_,16,_,19,_,24,_],bass:[0,_,0,_,5,_,5,_,7,_,7,_,0,_,0,_]},
+menu:{bpm:92,w:'square',bw:'triangle',mel:[9,_,12,_,16,_,12,_,7,_,11,_,14,_,11,_,5,_,9,_,12,_,9,_,7,_,11,_,14,16,14,11],bass:[-3,_,_,_,-3,_,_,_,-5,_,_,_,-5,_,_,_,-7,_,_,_,-7,_,_,_,-5,_,_,_,-5,_,_,_]},
+easy:{bpm:108,w:'square',bw:'triangle',mel:[12,16,19,16,12,16,19,16,14,17,21,17,14,17,21,17,11,14,19,14,11,14,19,14,12,16,19,24,19,16,12,_],bass:[0,_,7,_,0,_,7,_,2,_,9,_,2,_,9,_,-1,_,7,_,-1,_,7,_,0,_,7,_,0,_,_,_]},
+medium:{bpm:140,w:'square',bw:'sawtooth',mel:[9,_,9,12,_,9,_,8,7,_,7,11,_,7,_,5,9,_,9,12,_,14,12,9,8,_,11,_,8,_,7,_],bass:[-3,-3,_,-3,-3,_,-3,-3,-5,-5,_,-5,-5,_,-5,-5,-3,-3,_,-3,-3,_,-3,-3,-7,-7,_,-7,-7,_,-7,-7]},
+hell:{bpm:172,w:'sawtooth',bw:'square',mel:[12,13,12,_,15,_,14,13,12,13,12,_,18,_,17,16,12,13,12,_,15,_,14,13,19,18,17,16,15,14,13,12],bass:[0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,-1]}};
+let mus=null;
+function stopMusic(){if(mus){clearInterval(mus.iv);mus=null}}
+function music(name){stopMusic();if(!AC||!TR[name])return;mus={t:TR[name],i:0,next:AC.currentTime+.1,iv:setInterval(sched,50)}}
+function sched(){if(!mus||!AC)return;const t=mus.t,sd=60/t.bpm/2;while(mus.next<AC.currentTime+.25){const i=mus.i%t.mel.length,m=t.mel[i],b=t.bass[mus.i%t.bass.length];if(!mute){if(m!=null)note(261.63*Math.pow(2,m/12),sd*.9,t.w,.028,mus.next);if(b!=null)note(261.63*Math.pow(2,(b-12)/12),sd*.95,t.bw,.055,mus.next)}mus.next+=sd;mus.i++}}
+function setMute(){mute=!mute;$('#mt').textContent=$('#mt2').textContent=mute?'SND OFF':'SND ON'}
+$('#mt').onclick=$('#mt2').onclick=setMute;
+/* ---------- game ---------- */
+const CFG={easy:{n:'ROUTINE CHECKUP',target:20,drain:1.2,pen:15,rec:30,extra:0,pool:10,start:100},
+medium:{n:'TRAUMA CALL',target:40,drain:3.5,pen:20,rec:18,extra:7,pool:16,start:100},
+hell:{n:'CODE BLUE CHAOS',target:0,drain:4.5,pen:22,rec:16,extra:10,pool:16,start:55}};
+const SCOLD=['Hurry up!','Move it, nurse!','Do I have to do it myself?','Today, please!','Wake up, nurse!'];
+const WRONG=['WRONG TOOL!','Are you kidding me?!','That is NOT it!','Read the board, nurse!'];
+let G_={run:false,paused:false},mode='easy',C,g;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id,on=true){$(id).classList.toggle('on',on)}
+function start(m){mode=m;C=CFG[m];initAudio();music(m);
+ const set=shuffle(INS.map(i=>i[0])).slice(0,C.pool);let tray=set.slice();
+ for(let i=0;i<C.extra;i++)tray.push(set[Math.random()*set.length|0]);shuffle(tray);
+ g={score:0,pat:C.start,q:[],tray:set,ok:0,bad:0,fast:null,spawn:.8,hellT:3,scoldT:3,hb:1,sayT:0,mood:-1,last:performance.now()};
+ $('#tray').innerHTML=tray.map((id,i)=>`<div class="item" data-id="${id}" style="transform:rotate(${mode==='easy'?0:(Math.random()*12-6).toFixed(1)}deg)"><img src="${SPR[id]}" alt="${NAME[id]}" draggable="false">${mode!=='hell'?NAME[id]:''}</div>`).join('');
+ $('#md').textContent=C.n;show('#title',false);show('#end',false);show('#pause',false);G_.run=true;G_.paused=false;$('#pz').textContent='PAUSE';
+ setMood();render();$('#say').textContent=m==='hell'?'GET ME THINGS. NOW.':'';
+}
+const addReq=()=>{const ids=g.tray.filter(id=>!g.q.some(r=>r.id===id));g.q.push({id:ids[Math.random()*ids.length|0],t0:performance.now()})};
+function setMood(){let m=g.pat>60?0:g.pat>30?1:2;if(mode==='hell')m=Math.max(m,g.pat>75?1:2);if(m!==g.mood){g.mood=m;face(m)}}
+function say(t,ms=2500){$('#say').textContent=t;g.sayT=ms/1000}
+function render(){
+ $('#sc').textContent='SCORE '+g.score+(C.target?' / '+C.target:'');
+ const p=Math.max(0,g.pat);const pb=$('#pb');pb.style.width=p+'%';pb.style.background=p>60?'#43a047':p>30?'#fdd835':'#e53935';
+ $('#bubble').innerHTML=g.q.length?g.q.map(r=>`<div class="rq">${mode==='easy'?`<img src="${SPR[r.id]}" alt="">`:''}<span>${NAME[r.id]}${g.q[0]===r?' PLEASE!':''}</span></div>`).join(''):'...';
+ const first=g.q[0];document.querySelectorAll('.item').forEach(e=>e.classList.toggle('hint',mode==='easy'&&p<50&&first&&e.dataset.id===first.id));
+}
+function attempt(id){
+ const i=g.q.findIndex(r=>r.id===id);
+ if(i>=0){const t=performance.now()-g.q[i].t0;if(g.fast===null||t<g.fast)g.fast=t;g.q.splice(i,1);g.score++;g.ok++;g.pat=Math.min(100,g.pat+C.rec);sfx.ok();say(['Good.','Finally.','Better.','Thank you.'][Math.random()*4|0],1200);
+  if(!g.q.length){g.spawn=mode==='hell'?.2:.6}
+  if(C.target&&g.score>=C.target)return end(true)}
+ else{g.bad++;g.pat-=C.pen;sfx.bad();say(WRONG[Math.random()*4|0]);const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+ setMood();render();if(g.pat<=0)end(false)
+}
+function end(win){G_.run=false;stopMusic();win?sfx.win():sfx.lose();const acc=g.ok+g.bad?Math.round(100*g.ok/(g.ok+g.bad)):0;
+ $('#et').textContent=win?'SURGERY COMPLETE!':(C.target?'PATIENT LOST... SURGEON QUIT':'SHIFT OVER');
+ $('#es').innerHTML=`<div>MODE: ${C.n}</div><div>SCORE: ${g.score}</div><div>ACCURACY: ${acc}%</div><div>FASTEST PASS: ${g.fast===null?'--':(g.fast/1000).toFixed(2)+'s'}</div>`;show('#end')}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-g.last)/1000||0);if(g)g.last=now;
+ if(!G_.run||G_.paused)return;
+ g.q.forEach(r=>{});
+ if(!g.q.length){g.spawn-=dt;if(g.spawn<=0){addReq();if(mode==='hell'){addReq();addReq()}render()}}
+ else{g.pat-=C.drain*(1+g.score*.012)*(1+.25*(g.q.length-1))*dt;
+  if(mode==='hell'){g.hellT-=dt;if(g.hellT<=0&&g.q.length<4){addReq();g.hellT=Math.max(2.2,4.5-g.score*.04);render()}}
+  g.scoldT-=dt;if(mode!=='easy'&&g.pat<35&&g.scoldT<=0){say(SCOLD[Math.random()*5|0]);sfx.bad();g.scoldT=5}}
+ if(g.sayT>0&&(g.sayT-=dt)<=0)$('#say').textContent='';
+ g.hb-=dt;if(g.hb<=0){sfx.beep(g.pat<30?1400:880);g.hb=.25+Math.max(0,g.pat)/100*1.0}
+ setMood();const p=Math.max(0,g.pat),pb=$('#pb');pb.style.width=p+'%';pb.style.background=p>60?'#43a047':p>30?'#fdd835':'#e53935';
+ if(mode==='easy'||g.q.length)document.querySelectorAll('.item').forEach(e=>e.classList.toggle('hint',mode==='easy'&&p<50&&g.q[0]&&e.dataset.id===g.q[0].id));
+ if(g.pat<=0)end(false)}
+face(0);requestAnimationFrame(loop);
+/* ---------- drag & drop ---------- */
+let drag=null;const zone=$('#zone');
+const inZone=(x,y)=>{const r=zone.getBoundingClientRect();return x>=r.left-10&&x<=r.right+10&&y>=r.top-10&&y<=r.bottom+10};
+$('#tray').addEventListener('pointerdown',e=>{const it=e.target.closest('.item');if(!it||!G_.run||G_.paused||drag)return;e.preventDefault();
+ const gh=it.querySelector('img').cloneNode();gh.id='ghost';gh.style.width=it.offsetWidth*1.1+'px';document.body.appendChild(gh);
+ drag={id:it.dataset.id,it,gh,pid:e.pointerId};it.classList.add('lift');mv(e);sfx.clink()});
+function mv(e){if(!drag)return;drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';zone.classList.toggle('hot',inZone(e.clientX,e.clientY))}
+window.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.pid)mv(e)});
+function drop(e,cancel){if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;d.gh.remove();d.it.classList.remove('lift');zone.classList.remove('hot');
+ if(!cancel&&G_.run&&!G_.paused&&inZone(e.clientX,e.clientY))attempt(d.id)}
+window.addEventListener('pointerup',e=>drop(e,false));window.addEventListener('pointercancel',e=>drop(e,true));
+document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('selectstart',e=>e.preventDefault());
+/* ---------- UI ---------- */
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m));
+$('#gbtn').onclick=()=>show('#guide');$('#gx').onclick=()=>show('#guide',false);
+function pause(on){if(!G_.run)return;G_.paused=on;on?stopMusic():music(mode);show('#pause',on);$('#pz').textContent=on?'RESUME':'PAUSE';if(g)g.last=performance.now()}
+$('#pz').onclick=()=>pause(!G_.paused);$('#rs').onclick=()=>pause(false);
+$('#qt').onclick=()=>{G_.run=false;show('#pause',false);show('#title');music('menu')};
+$('#pa').onclick=()=>start(mode);$('#cm').onclick=()=>{show('#end',false);show('#title');music('menu')};
+let introT=null,introOn=false;
+function toMenu(){clearTimeout(introT);show('#intro',false);show('#title');music('menu')}
+$('#intro').onclick=()=>{if(!introOn){introOn=true;initAudio();music('intro');const b=$('#ib');b.textContent='TAP TO SKIP';b.classList.remove('blink');introT=setTimeout(toMenu,8000)}else toMenu()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+</script></body></html>
